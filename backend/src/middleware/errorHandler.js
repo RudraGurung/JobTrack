@@ -41,6 +41,17 @@ export function errorHandler(err, _req, res, _next) {
       : 'Duplicate record';
   }
 
+  // Handle JWT errors
+  if (err.name === 'TokenExpiredError') {
+    statusCode = 401;
+    code = 'TOKEN_EXPIRED';
+    message = 'Authentication token has expired';
+  } else if (err.name === 'JsonWebTokenError') {
+    statusCode = 401;
+    code = 'INVALID_TOKEN';
+    message = 'Invalid authentication token';
+  }
+
   if (!env.isTest && statusCode >= 500) {
     console.error('[error]', err.message);
     if (!env.isProduction && err.stack) {
