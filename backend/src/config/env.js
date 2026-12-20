@@ -9,6 +9,8 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const VALID_NODE_ENVS = new Set(['development', 'production', 'test']);
+const JWT_EXPIRES_IN_PATTERN = /^\d+[smhdw]?$/i;
+const MIN_JWT_SECRET_LENGTH = 32;
 
 export function validateEnv(source = process.env) {
   const errors = [];
@@ -54,6 +56,16 @@ export function validateEnv(source = process.env) {
     }
   }
 
+  const jwtSecret = source.JWT_SECRET || '';
+  if (!jwtSecret || jwtSecret.trim().length < MIN_JWT_SECRET_LENGTH) {
+    errors.push(`JWT_SECRET is required and must be at least ${MIN_JWT_SECRET_LENGTH} characters`);
+  }
+
+  const jwtExpiresIn = (source.JWT_EXPIRES_IN || '7d').trim();
+  if (!JWT_EXPIRES_IN_PATTERN.test(jwtExpiresIn)) {
+    errors.push('JWT_EXPIRES_IN must be a valid duration (e.g. 15m, 24h, 7d)');
+  }
+
   if (errors.length > 0) {
     const message = `Environment validation failed:\n- ${errors.join('\n- ')}`;
     throw new Error(message);
@@ -65,6 +77,8 @@ export function validateEnv(source = process.env) {
     clientUrl,
     allowedOrigins,
     mongoUri,
+    jwtSecret,
+    jwtExpiresIn,
     isProduction: nodeEnv === 'production',
     isTest: nodeEnv === 'test',
   });

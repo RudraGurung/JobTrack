@@ -57,12 +57,15 @@ describe('JobTrack API Foundation', () => {
   });
 
   it('validates environment variables properly', () => {
+    const validJwtSecret = 'a'.repeat(32);
+
     expect(() =>
       validateEnv({
         NODE_ENV: 'development',
         PORT: 'not-a-number',
         CLIENT_URL: 'http://localhost:5173',
         MONGODB_URI: 'mongodb://127.0.0.1:27017/jobtrack',
+        JWT_SECRET: validJwtSecret,
       })
     ).toThrow(/PORT must be an integer/);
 
@@ -72,16 +75,39 @@ describe('JobTrack API Foundation', () => {
         PORT: '5000',
         CLIENT_URL: 'http://localhost:5173',
         MONGODB_URI: '',
+        JWT_SECRET: validJwtSecret,
       })
     ).toThrow(/MONGODB_URI is required/);
+
+    expect(() =>
+      validateEnv({
+        NODE_ENV: 'development',
+        PORT: '5000',
+        CLIENT_URL: 'http://localhost:5173',
+        MONGODB_URI: 'mongodb://127.0.0.1:27017/jobtrack',
+        JWT_SECRET: 'too-short',
+      })
+    ).toThrow(/JWT_SECRET is required and must be at least 32 characters/);
+
+    expect(() =>
+      validateEnv({
+        NODE_ENV: 'development',
+        PORT: '5000',
+        CLIENT_URL: 'http://localhost:5173',
+        MONGODB_URI: 'mongodb://127.0.0.1:27017/jobtrack',
+        JWT_SECRET: '',
+      })
+    ).toThrow(/JWT_SECRET is required and must be at least 32 characters/);
 
     const valid = validateEnv({
       NODE_ENV: 'development',
       PORT: '5000',
       CLIENT_URL: 'http://localhost:5173',
       MONGODB_URI: 'mongodb://127.0.0.1:27017/jobtrack',
+      JWT_SECRET: validJwtSecret,
     });
     expect(valid.port).toBe(5000);
     expect(valid.allowedOrigins).toEqual(['http://localhost:5173']);
+    expect(valid.jwtExpiresIn).toBe('7d');
   });
 });
