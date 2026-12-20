@@ -89,13 +89,38 @@ describe('JobTrack Frontend Auth & Routing', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('logs in successfully, saves token, and renders the dashboard placeholder', async () => {
-    fetch.mockResolvedValueOnce(
-      jsonResponse({
+  it('logs in successfully, saves token, and renders the dashboard', async () => {
+    fetch.mockImplementation(async (url) => {
+      if (String(url).includes('/auth/login')) {
+        return jsonResponse({
+          success: true,
+          data: { token: 'mock-jwt-token', user: SAMPLE_USER },
+        });
+      }
+      if (String(url).includes('/jobs/stats')) {
+        return jsonResponse({
+          success: true,
+          data: {
+            total: 0,
+            byStatus: {},
+            upcomingInterviews: 0,
+            pendingAssessments: 0,
+            followUpsDue: 0,
+            recent: [],
+          },
+        });
+      }
+      return jsonResponse({
         success: true,
-        data: { token: 'mock-jwt-token', user: SAMPLE_USER },
-      })
-    );
+        data: {
+          days: 14,
+          interviews: [],
+          assessments: [],
+          followUps: [],
+          overdue: { interviews: [], assessments: [], followUps: [] },
+        },
+      });
+    });
 
     const user = userEvent.setup();
     renderWithRouter(['/']);
@@ -104,9 +129,7 @@ describe('JobTrack Frontend Auth & Routing', () => {
     await user.type(screen.getByLabelText(/^password$/i), 'StrongPassword123!');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
-    expect(
-      await screen.findByRole('heading', { name: /dashboard coming next/i })
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^dashboard$/i })).toBeInTheDocument();
     expect(screen.getByText('Alex Morgan')).toBeInTheDocument();
     expect(window.localStorage.getItem(TOKEN_STORAGE_KEY)).toBe('mock-jwt-token');
   });
@@ -152,19 +175,42 @@ describe('JobTrack Frontend Auth & Routing', () => {
 
   it('redirects authenticated users away from /login and handles logout', async () => {
     window.localStorage.setItem(TOKEN_STORAGE_KEY, 'stored-token');
-    fetch.mockResolvedValueOnce(
-      jsonResponse({
+    fetch.mockImplementation(async (url) => {
+      if (String(url).includes('/auth/me')) {
+        return jsonResponse({
+          success: true,
+          data: { user: SAMPLE_USER },
+        });
+      }
+      if (String(url).includes('/jobs/stats')) {
+        return jsonResponse({
+          success: true,
+          data: {
+            total: 0,
+            byStatus: {},
+            upcomingInterviews: 0,
+            pendingAssessments: 0,
+            followUpsDue: 0,
+            recent: [],
+          },
+        });
+      }
+      return jsonResponse({
         success: true,
-        data: { user: SAMPLE_USER },
-      })
-    );
+        data: {
+          days: 14,
+          interviews: [],
+          assessments: [],
+          followUps: [],
+          overdue: { interviews: [], assessments: [], followUps: [] },
+        },
+      });
+    });
 
     const user = userEvent.setup();
     renderWithRouter(['/login']);
 
-    expect(
-      await screen.findByRole('heading', { name: /dashboard coming next/i })
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^dashboard$/i })).toBeInTheDocument();
     expect(screen.getByText('Alex Morgan')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /logout/i }));
