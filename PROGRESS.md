@@ -5,47 +5,121 @@
 
 ## Current Status
 
-- **Current Interval:** Interval 4 — Frontend Foundation and Authentication
+- **Current Interval:** Advanced Backend (Day 1)
 - **Current Day:** Day 1 — Completed (awaiting user review before commit/push)
-- **Last Verified Milestone:** Interval 3 — Job Application CRUD API (merged to `main` at `647eafd`)
-- **Git Branch:** `feature/interval-4-frontend` (branched from `main`)
+- **Last Verified Milestone:** Frontend Foundation & Auth (merged to `main` at `560a738`)
+- **Git Branch:** `feature/advanced-backend` (branched from `main`)
 - **Git Remote:** `origin` -> `https://github.com/RudraGurung/JobTrack.git`
 
-## Interval 1 — Project Foundation (Days 1–2) [Verified & Pushed]
+## Completed Milestones on `main`
 
-- Commit `2479932` on `main`.
-- Express + Mongoose `9.13.6`, React 19 + Vite 6 + Tailwind CSS v4, Vitest `5.1.2` + Supertest + `mongodb-memory-server@12.1.0`, `GET /api/health` connected to Atlas, `0` audit vulnerabilities, `README.md` at `0` bytes.
+- **Interval 1 — Project Foundation (`2479932`):** Express + Mongoose `9.13.6`, React 19 + Vite 6 + Tailwind CSS v4, Vitest `5.1.2` + Supertest + `mongodb-memory-server@12.1.0`, `GET /api/health` connected to Atlas, `0` audit vulnerabilities, `README.md` at `0` bytes.
+- **Interval 2 — Database and Authentication (`8267b84`):** `User` & `JobApplication` Mongoose 9 models, `bcryptjs`, JWT (`HS256`), `express-rate-limit`, `GET /api/auth/me`. (Deployment note: Set `app.set('trust proxy', 1)` when deploying behind a proxy, or rate limiting will be shared by all users.)
+- **Interval 3 — Job Application CRUD API (`647eafd`):** `/api/jobs` CRUD, allowlisted validation, ownership isolation (identical `404`), filters, escaped regex search, allowlisted sorting, pagination, `/api/jobs/stats` aggregation.
+- **Frontend Foundation & Authentication (`560a738`):** React Router v7 (declarative), `@tanstack/react-query` (4xx no-retry, `staleTime: 30_000`, 401 cache clear), `AuthContext`, `ProtectedRoute`/`PublicOnlyRoute`, `AppLayout`, `LoginPage`, `RegisterPage`, `NotFoundPage`, `StatusPage` (`/status`), `9` frontend tests.
 
-## Interval 2 — Database and Authentication (Days 3–4) [Verified & Merged]
+## Advanced Backend (Day 1)
 
-- Merged into `main` at `8267b84`.
-- `User` & `JobApplication` Mongoose 9 models, `bcryptjs` hashing, `JWT` auth (`HS256`), `express-rate-limit`, `GET /api/auth/me`, live Atlas smoke test with cleanup, `18/18` tests passing.
-- Deployment note: Set `app.set('trust proxy', 1)` when deploying behind a proxy, or rate limiting will be shared by all users.
+### Completed Tasks
 
-## Interval 3 — Job Application CRUD API (Days 5–6) [Verified & Merged]
+- [x] Synced `main` (`560a738`) and created branch `feature/advanced-backend`
+- [x] Verified baseline (`lint`, `format:check`, `test` 40/40, frontend `build`)
+- [x] Updated `backend/src/models/JobApplication.js`: added optional `interviews` subdocument array (max 20), `assessments` subdocument array (max 20), `followUpDate`, `http://`/`https://` URL validator, and supporting indexes (`{ user: 1, 'interviews.scheduledAt': 1 }`, `{ user: 1, 'assessments.dueDate': 1 }`, `{ user: 1, followUpDate: 1 }`)
+- [x] Updated `backend/src/middleware/validateJob.js`: added POST/PATCH validation for `interviews`, `assessments` (ignoring client-supplied `_id`, rejecting unsafe link schemes), `followUpDate`, `location` query filter, and `days` (`1..90`) query validation for `/upcoming`
+- [x] Updated `backend/src/controllers/jobController.js` and `backend/src/routes/jobRoutes.js`:
+  - `GET /api/jobs` `location` filter (case-insensitive, regex-escaped, combines with `status`, `jobType`, `search`, `sort`, `pagination`)
+  - `GET /api/jobs/upcoming?days=14` (registered before `/:id`)
+  - Extended `GET /api/jobs/stats`
+- [x] Expanded `backend/tests/jobs.test.js` (`20` tests; `38` backend + `9` frontend = `47` total tests passing)
+- [x] Verified `lint`, `format:check`, frontend `vite build`, `npm audit` (`0` vulnerabilities in `backend/` & `frontend/`), and live Atlas smoke test with cleanup
 
-- Merged into `main` at `647eafd`.
-- `/api/jobs` CRUD, allowlisted validation, ownership isolation (identical `404`), filters, escaped regex search, allowlisted sorting, pagination, `/api/jobs/stats` aggregation, operator injection & edge-case tests (`31/31` backend tests passing).
+### Rules & Semantics
 
-## Interval 4 — Frontend Foundation and Authentication (Days 7–8)
+- **Date Window Rule (`/api/jobs/upcoming` and `/api/jobs/stats`):** The window starts at the **exact current UTC timestamp (`now = new Date()`)** and ends at **`windowEnd = new Date(now.getTime() + days * 24 * 60 * 60 * 1000)`**. Both endpoints are **inclusive** (`now <= date <= windowEnd`) for upcoming items; dates strictly `< now` are **overdue**; dates strictly `> windowEnd` are outside the window.
+- **Terminal Job Status Exclusions:** Follow-ups (`followUpDate`) and pending assessments (`status: "pending"`) on jobs with `status` `"rejected"` or `"withdrawn"` are **excluded** from `/api/jobs/upcoming` (both upcoming and `overdue`), `followUpsDue`, and `pendingAssessments`.
+- **`recent` Ordering (`/api/jobs/stats`):** Sorted by `createdAt` descending (newest added first), tie-broken by `_id` descending.
 
-### Day 1 — Completed Tasks
+### API Response Shapes
 
-- [x] Synced `main` (`647eafd`) and created branch `feature/interval-4-frontend`
-- [x] Added `.gitattributes` (`* text=auto eol=lf`) to eliminate Windows CRLF diff noise
-- [x] Verified baseline (`lint` passed, `test` 31/31 passed, `build` passed; `format:check` reported 6 CRLF files fixed by Prettier)
-- [x] Installed `react-router` (v7 declarative mode), `@tanstack/react-query`, and test tooling (`vitest`, `jsdom`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`) in `frontend/`
-- [x] Updated `frontend/src/services/api.js` with centralized `apiRequest` fetch wrapper, `ApiError`, safe `try/catch` `localStorage` token helpers, Bearer header injection, and automatic `401` logout handling
-- [x] Created `AuthContext` (`frontend/src/context/AuthContext.jsx`) and `useAuth` (`frontend/src/hooks/useAuth.js`) with session restore (`GET /api/auth/me`) and React Query cache clearing on logout
-- [x] Created `ProtectedRoute`, `PublicOnlyRoute`, and `AppLayout` components
-- [x] Created `LoginPage`, `RegisterPage` (client-side validation matching backend, inline field errors, server error banner, password visibility toggle, disabled loading state), `HomePage` placeholder, and `NotFoundPage`
-- [x] Kept existing `StatusPage` reachable at `/status`
-- [x] Configured `frontend/vitest.config.js`, `frontend/src/test/setup.js`, `frontend/package.json` `test` script, root `package.json` `test` script (runs both backend & frontend), and `eslint.config.js`
-- [x] Added `frontend/src/App.test.jsx` (`7/7` mocked tests passing)
-- [x] Verified `lint`, `format:check`, all tests (`38/38`), frontend `vite build`, and `npm audit` (`0` vulnerabilities in both `backend/` and `frontend/`)
+#### `GET /api/jobs/stats`
 
-### Decisions
+```json
+{
+  "success": true,
+  "data": {
+    "total": 6,
+    "byStatus": {
+      "saved": 1,
+      "applied": 2,
+      "assessment": 1,
+      "interview": 1,
+      "offer": 1,
+      "rejected": 0,
+      "withdrawn": 0
+    },
+    "upcomingInterviews": 1,
+    "pendingAssessments": 1,
+    "followUpsDue": 2,
+    "recent": [
+      {
+        "id": "...",
+        "company": "Newest Co",
+        "position": "Dev 6",
+        "status": "offer",
+        "appliedDate": "2025-06-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+```
 
-- Used `react-router` v7 in declarative mode (`<BrowserRouter>`, `<Routes>`, `<Route>`).
-- Token stored in `localStorage` under `jobtrack_token` with all reads/writes wrapped in `try/catch` (never logged).
-- No commit or push performed yet (awaiting user approval).
+#### `GET /api/jobs/upcoming?days=14`
+
+```json
+{
+  "success": true,
+  "data": {
+    "days": 14,
+    "interviews": [
+      {
+        "id": "...",
+        "jobId": "...",
+        "company": "Second Co",
+        "position": "SRE",
+        "scheduledAt": "2026-12-21T00:00:00.000Z",
+        "type": "technical",
+        "status": "scheduled",
+        "link": "",
+        "notes": ""
+      }
+    ],
+    "assessments": [
+      {
+        "id": "...",
+        "jobId": "...",
+        "company": "Second Co",
+        "position": "SRE",
+        "title": "Soon OA",
+        "dueDate": "2026-12-21T00:00:00.000Z",
+        "platform": "",
+        "status": "pending",
+        "link": "",
+        "notes": ""
+      }
+    ],
+    "followUps": [
+      {
+        "jobId": "...",
+        "company": "First Co",
+        "position": "SWE",
+        "followUpDate": "2026-12-25T00:00:00.000Z"
+      }
+    ],
+    "overdue": {
+      "interviews": [],
+      "assessments": [],
+      "followUps": []
+    }
+  }
+}
+```

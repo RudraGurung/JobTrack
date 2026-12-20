@@ -4,6 +4,7 @@ import {
   deleteJob,
   getJobById,
   getJobStats,
+  getUpcomingJobs,
   listJobs,
   updateJob,
 } from '../controllers/jobController.js';
@@ -12,6 +13,7 @@ import {
   validateCreateJob,
   validateListJobsQuery,
   validateObjectIdParam,
+  validateUpcomingQuery,
   validateUpdateJob,
 } from '../middleware/validateJob.js';
 
@@ -19,8 +21,9 @@ const router = Router();
 
 router.use(protect);
 
-// Register /stats before /:id so "stats" is never treated as an ObjectId param
+// Register /stats and /upcoming before /:id so they are never treated as ObjectId params
 router.get('/stats', getJobStats);
+router.get('/upcoming', validateUpcomingQuery, getUpcomingJobs);
 router.get('/', validateListJobsQuery, listJobs);
 router.post('/', validateCreateJob, createJob);
 router.get('/:id', validateObjectIdParam, getJobById);
