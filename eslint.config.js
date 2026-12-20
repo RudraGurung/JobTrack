@@ -48,7 +48,13 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ['scripts/**/*.mjs', '*.js', 'backend/src/**/*.js', 'backend/vitest.config.js'],
+    files: [
+      'scripts/**/*.mjs',
+      '*.js',
+      'backend/src/**/*.js',
+      'backend/vitest.config.js',
+      'frontend/vitest.config.js',
+    ],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -90,6 +96,15 @@ export default [
     },
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_|^[A-Z]' }],
+    },
+  },
+  {
+    files: ['frontend/src/**/*.test.{js,jsx}'],
+    languageOptions: {
+      globals: {
+        ...browserGlobals,
+        ...vitestGlobals,
+      },
     },
   },
   eslintConfigPrettier,
