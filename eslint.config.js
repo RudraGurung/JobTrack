@@ -52,6 +52,7 @@ export default [
       'scripts/**/*.mjs',
       '*.js',
       'backend/src/**/*.js',
+      'backend/scripts/**/*.js',
       'backend/vitest.config.js',
       'frontend/vitest.config.js',
     ],

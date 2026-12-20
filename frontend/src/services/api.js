@@ -134,3 +134,32 @@ export async function fetchCurrentUser(signal) {
   const payload = await apiRequest('/auth/me', { signal });
   return payload.data;
 }
+
+export async function fetchJobs(params = {}, signal) {
+  const searchParams = new URLSearchParams();
+  for (const key of ['search', 'status', 'jobType', 'location', 'sort', 'page', 'limit']) {
+    const val = params[key];
+    if (val !== undefined && val !== null && val !== '') {
+      searchParams.set(key, String(val));
+    }
+  }
+  const qs = searchParams.toString();
+  const payload = await apiRequest(`/jobs${qs ? `?${qs}` : ''}`, { signal });
+  return {
+    data: payload.data || [],
+    page: payload.page ?? 1,
+    limit: payload.limit ?? 10,
+    total: payload.total ?? 0,
+    totalPages: payload.totalPages ?? 0,
+  };
+}
+
+export async function fetchJobStats(signal) {
+  const payload = await apiRequest('/jobs/stats', { signal });
+  return payload.data;
+}
+
+export async function fetchUpcomingJobs(days = 14, signal) {
+  const payload = await apiRequest(`/jobs/upcoming?days=${encodeURIComponent(days)}`, { signal });
+  return payload.data;
+}
