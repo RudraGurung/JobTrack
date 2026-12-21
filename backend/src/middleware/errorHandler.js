@@ -6,14 +6,12 @@ export function errorHandler(err, _req, res, _next) {
   let message = err.isOperational ? err.message : 'Internal server error';
   let details = err.details || null;
 
-  // Handle malformed JSON request bodies
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     statusCode = 400;
     code = 'INVALID_JSON';
     message = 'Request body contains invalid JSON';
   }
 
-  // Handle Mongoose validation errors
   if (err.name === 'ValidationError') {
     statusCode = 400;
     code = 'VALIDATION_ERROR';
@@ -24,14 +22,12 @@ export function errorHandler(err, _req, res, _next) {
     }));
   }
 
-  // Handle Mongoose invalid ObjectId cast errors
   if (err.name === 'CastError') {
     statusCode = 400;
     code = 'INVALID_ID';
     message = `Invalid value for ${err.path}`;
   }
 
-  // Handle MongoDB duplicate key errors
   if (err.code === 11000) {
     statusCode = 409;
     code = 'DUPLICATE_KEY';
@@ -41,7 +37,6 @@ export function errorHandler(err, _req, res, _next) {
       : 'Duplicate record';
   }
 
-  // Handle JWT errors
   if (err.name === 'TokenExpiredError') {
     statusCode = 401;
     code = 'TOKEN_EXPIRED';

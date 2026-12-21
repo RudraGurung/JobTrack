@@ -196,7 +196,6 @@ describe('Dashboard and Jobs List UI', () => {
       expect(screen.getByText('Past Due Challenge')).toBeInTheDocument();
       expect(screen.getByText('Overdue Followup Co')).toBeInTheDocument();
 
-      // Safe https link rendered, unsafe javascript: link NOT rendered as an <a>
       const safeLink = screen.getByRole('link', { name: /meeting link/i });
       expect(safeLink).toHaveAttribute('href', 'https://meet.example.com/safe');
       expect(screen.queryByRole('link', { name: /open assessment/i })).not.toBeInTheDocument();
@@ -300,7 +299,6 @@ describe('Dashboard and Jobs List UI', () => {
       expect(screen.getAllByText('Northstar Cloud').length).toBeGreaterThan(0);
       expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
 
-      // Change status filter -> resets page to 1 and updates URL
       await user.selectOptions(screen.getByLabelText(/^status$/i), 'interview');
 
       await waitFor(() => {
@@ -314,7 +312,6 @@ describe('Dashboard and Jobs List UI', () => {
         )
       ).toBe(true);
 
-      // Change jobType and sort filters -> pass right params and reset page to 1
       await user.selectOptions(screen.getByLabelText(/job type/i), 'remote');
       await user.selectOptions(screen.getByLabelText(/sort by/i), 'company');
 
@@ -330,7 +327,6 @@ describe('Dashboard and Jobs List UI', () => {
         ).toBe(true);
       });
 
-      // Pagination Next -> page=2
       await user.click(screen.getByRole('button', { name: /^next$/i }));
       await waitFor(() => {
         expect(getLocation()).toContain('page=2');
@@ -391,14 +387,12 @@ describe('Dashboard and Jobs List UI', () => {
       fireEvent.change(searchInput, { target: { value: 'Northstar' } });
       fireEvent.change(locationInput, { target: { value: 'Remote' } });
 
-      // Not yet debounced at 200ms
       await act(async () => {
         vi.advanceTimersByTime(200);
       });
       expect(getLocation()).not.toContain('search=Northstar');
       expect(getLocation()).not.toContain('location=Remote');
 
-      // Applied after 300ms
       await act(async () => {
         vi.advanceTimersByTime(150);
       });

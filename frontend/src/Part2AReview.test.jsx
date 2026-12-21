@@ -113,7 +113,6 @@ describe('Part 2A Review Fixes', () => {
     const companyInput = await screen.findByLabelText(/company/i);
     await user.type(companyInput, 'Dirty Co');
 
-    // Declining confirm keeps user on /jobs/new for every navigation target
     await user.click(screen.getByRole('link', { name: /^dashboard$/i }));
     expect(confirmSpy).toHaveBeenCalledWith(LEAVE_MESSAGE);
     expect(router.state.location.pathname).toBe('/jobs/new');
@@ -127,13 +126,11 @@ describe('Part 2A Review Fixes', () => {
     await user.click(screen.getByRole('button', { name: /^logout$/i }));
     expect(router.state.location.pathname).toBe('/jobs/new');
 
-    // Browser Back blocked
     await act(async () => {
       router.navigate(-1);
     });
     expect(router.state.location.pathname).toBe('/jobs/new');
 
-    // Confirming once leaves without asking twice
     confirmSpy.mockClear();
     confirmSpy.mockReturnValue(true);
     await user.click(screen.getByRole('link', { name: /^applications$/i }));
@@ -159,12 +156,10 @@ describe('Part 2A Review Fixes', () => {
     const { router } = renderWithRouter(['/jobs/new']);
     await screen.findByLabelText(/company/i);
 
-    // Clean form -> navigates without prompt
     await user.click(screen.getByRole('link', { name: /^applications$/i }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/jobs'));
     expect(confirmSpy).not.toHaveBeenCalled();
 
-    // Navigate back to /jobs/new, dirty then revert -> no prompt
     await user.click(screen.getByRole('link', { name: /new application/i }));
     const companyInput2 = await screen.findByLabelText(/company/i);
     await user.type(companyInput2, 'Temp');
@@ -175,7 +170,6 @@ describe('Part 2A Review Fixes', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/jobs'));
     expect(confirmSpy).not.toHaveBeenCalled();
 
-    // Successful save -> no prompt
     await user.click(screen.getByRole('link', { name: /new application/i }));
     await user.type(await screen.findByLabelText(/company/i), 'Saved Co');
     await user.type(screen.getByLabelText(/position/i), 'Engineer');
@@ -257,7 +251,6 @@ describe('Part 2A Review Fixes', () => {
 
     const submitBtn = screen.getByRole('button', { name: /create application/i });
 
-    // 1. interviews.2.link (dot notation)
     errorMode = 'dot-interview';
     await user.click(submitBtn);
     const linkInput2 = document.querySelector('[data-field="interviews[2].link"]');
@@ -266,14 +259,12 @@ describe('Part 2A Review Fixes', () => {
     expect(linkInput2).toHaveAttribute('aria-describedby', 'interviews[2]-link-err');
     expect(linkInput2).toHaveFocus();
 
-    // 2. interviews[2].link (bracket notation)
     errorMode = 'bracket-interview';
     await user.click(submitBtn);
     expect(await screen.findByText('Server bracket link error')).toBeInTheDocument();
     expect(linkInput2).toHaveAttribute('aria-invalid', 'true');
     expect(linkInput2).toHaveFocus();
 
-    // 3. assessments[0].dueDate
     errorMode = 'assessment-due';
     await user.click(submitBtn);
     const dueInput0 = document.querySelector('[data-field="assessments[0].dueDate"]');
@@ -303,12 +294,10 @@ describe('Part 2A Review Fixes', () => {
       expect(initial.followUpDate).toBe('2026-03-15');
       expect(toDateInputValue('2026-03-15T00:00:00.000Z')).toBe('2026-03-15');
 
-      // Saving untouched preserves the original stored value
       const untouchedPayload = buildJobPayload(initial, utcMidnightJob);
       expect(untouchedPayload.appliedDate).toBe('2026-03-15T00:00:00.000Z');
       expect(untouchedPayload.followUpDate).toBe('2026-03-15T00:00:00.000Z');
 
-      // Legacy non-midnight stored value is also sent back unchanged if untouched
       const legacyJob = {
         ...utcMidnightJob,
         appliedDate: '2026-03-15T18:30:00.000Z',
@@ -319,7 +308,6 @@ describe('Part 2A Review Fixes', () => {
       expect(legacyPayload.appliedDate).toBe('2026-03-15T18:30:00.000Z');
       expect(legacyPayload.followUpDate).toBe('2026-03-15T14:22:10.000Z');
 
-      // Edited date is converted to UTC midnight
       const editedPayload = buildJobPayload(
         { ...initial, appliedDate: '2026-03-16', followUpDate: '2026-03-18' },
         utcMidnightJob
@@ -328,7 +316,6 @@ describe('Part 2A Review Fixes', () => {
       expect(editedPayload.followUpDate).toBe('2026-03-18T00:00:00.000Z');
       expect(dateInputToIsoUtc('2026-03-16')).toBe('2026-03-16T00:00:00.000Z');
 
-      // formatLocalDate formats in UTC and always shows day 15
       expect(formatLocalDate('2026-03-15T00:00:00.000Z')).toContain('15');
     }
 
@@ -365,12 +352,10 @@ describe('Part 2A Review Fixes', () => {
     const user = userEvent.setup();
     const { router } = renderWithRouter(['/']);
 
-    // Initial dashboard load fetches stats (1) and upcoming (1)
     expect(await screen.findByText('Total Applications')).toBeInTheDocument();
     expect(counts.stats).toBe(1);
     expect(counts.upcoming).toBe(1);
 
-    // Create flow -> navigates to /jobs, then returning to / refetches stats (2) and upcoming (2)
     await user.click(screen.getByRole('link', { name: /new application/i }));
     await user.type(await screen.findByLabelText(/company/i), 'Created Co');
     await user.type(screen.getByLabelText(/position/i), 'Dev');
@@ -383,7 +368,6 @@ describe('Part 2A Review Fixes', () => {
       expect(counts.upcoming).toBe(2);
     });
 
-    // Update flow -> navigates to /jobs, then returning to / refetches stats (3) and upcoming (3)
     await act(async () => {
       await router.navigate('/jobs/job-99/edit');
     });

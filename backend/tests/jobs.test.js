@@ -871,7 +871,6 @@ describe('Job Applications API (/api/jobs)', () => {
       expect(defaultRes.body.data.overdue.assessments.map((a) => a.title)).toEqual(['Overdue OA']);
       expect(defaultRes.body.data.overdue.followUps.map((f) => f.company)).toEqual(['Second Co']);
 
-      // Verify userTwo sees only their own data
       const userTwoRes = await request(app)
         .get('/api/jobs/upcoming')
         .set('Authorization', `Bearer ${tokenTwo}`);
