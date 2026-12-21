@@ -320,7 +320,6 @@ export default function JobsPage() {
         )
       ) : (
         <>
-          {/* Wide screen table */}
           <div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm md:block">
             <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
@@ -375,7 +374,6 @@ export default function JobsPage() {
             </table>
           </div>
 
-          {/* Mobile stacked cards */}
           <ul className="space-y-3 md:hidden">
             {jobs.map((job) => (
               <li

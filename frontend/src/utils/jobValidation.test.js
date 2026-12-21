@@ -49,12 +49,10 @@ describe('jobValidation', () => {
     });
     expect(validToday.appliedDate).toBeUndefined();
 
-    // Converted ISO for local today must be UTC midnight for that calendar date
     const iso = dateInputToIsoUtc(todayLocal);
     expect(iso).toBe(`${todayLocal}T00:00:00.000Z`);
     expect(dateInputToIsoUtc('2026-02-30')).toBeNull();
 
-    // Tomorrow local date must be rejected
     const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
     const tomorrowStr = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
     const futureErrors = validateJobForm({

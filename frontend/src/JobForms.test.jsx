@@ -147,17 +147,14 @@ describe('Job Create & Edit Forms (Part 2A)', () => {
     await user.type(screen.getByLabelText(/company/i), 'Acme');
     await user.type(screen.getByLabelText(/position/i), 'Dev');
 
-    // Today is allowed
     const appliedInput = screen.getByLabelText(/applied date/i);
     expect(appliedInput).toHaveValue(getTodayLocalDateString());
 
-    // Future date blocked
     fireEvent.change(appliedInput, { target: { value: '2099-01-01' } });
     await user.click(submitBtn);
     expect(screen.getByText('Applied date cannot be in the future')).toBeInTheDocument();
     fireEvent.change(appliedInput, { target: { value: getTodayLocalDateString() } });
 
-    // Add interview with unsafe javascript: link -> blocked
     await user.click(screen.getByRole('button', { name: /add interview/i }));
     fireEvent.change(screen.getByLabelText(/date & time/i), {
       target: { value: '2026-06-01T10:00' },
@@ -254,12 +251,10 @@ describe('Job Create & Edit Forms (Part 2A)', () => {
     expect(await screen.findByDisplayValue('CloudScale')).toBeInTheDocument();
     expect(screen.getByDisplayValue('Take-home API')).toBeInTheDocument();
 
-    // First submit triggers mapped server error
     const saveBtn = screen.getByRole('button', { name: /save changes/i });
     await user.click(saveBtn);
     expect(await screen.findByText('Company rejected by server')).toBeInTheDocument();
 
-    // Second submit succeeds, disables button while saving, sends allowlisted fields only
     returnServerError = false;
     await user.click(saveBtn);
     expect(screen.getByRole('button', { name: /saving.../i })).toBeDisabled();
@@ -313,12 +308,10 @@ describe('Job Create & Edit Forms (Part 2A)', () => {
 
     await user.type(await screen.findByLabelText(/company/i), 'Unsaved Co');
 
-    // Tab close / beforeunload event triggers preventDefault
     const beforeUnloadEvent = new window.Event('beforeunload', { cancelable: true });
     window.dispatchEvent(beforeUnloadEvent);
     expect(beforeUnloadEvent.defaultPrevented).toBe(true);
 
-    // Cancel button prompts confirm and stays on page when user cancels
     await user.click(screen.getByRole('button', { name: /cancel/i }));
     await waitFor(() => expect(confirmSpy).toHaveBeenCalled());
     expect(screen.getByRole('heading', { name: /new application/i })).toBeInTheDocument();

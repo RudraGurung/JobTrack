@@ -267,7 +267,6 @@ describe('JobTrack Frontend Auth & Routing', () => {
     expect(window.localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
     expect(queryClient.getQueryData(['jobs'])).toBeUndefined();
 
-    // Also verify apiRequest rejects with status 401 on subsequent unauthorized calls
     fetch.mockResolvedValueOnce(
       jsonResponse(
         { success: false, error: { code: 'UNAUTHORIZED', message: 'Unauthorized' } },
