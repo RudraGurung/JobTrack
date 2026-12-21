@@ -1,4 +1,4 @@
-JobTrack
+**JobTrack**
 JobTrack is a full-stack job application tracking web application. It helps job seekers organize applications, monitor recruitment progress, and manage interviews, assessments, and follow-up dates from one dashboard.
 
 Features
