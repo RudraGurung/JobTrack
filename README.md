@@ -30,28 +30,8 @@ Code quality:- ESLint, Prettier
 Application Architecture
 JobTrack follows a client-server architecture. The React frontend communicates with the Express REST API over HTTP using JSON. Protected requests include a JWT. The backend validates requests, checks authentication and record ownership, and uses Mongoose to read and write MongoDB documents.
 
-┌───────────────────────────────────────────┐
-│               React Frontend              │
-│                                           │
-│ Pages · Components · React Router         │
-│ Auth Context · TanStack Query             │
-└─────────────────────┬─────────────────────┘
-                      │ HTTP / JSON
-                      │ JWT for protected routes
-┌─────────────────────▼─────────────────────┐
-│                Express API                │
-│                                           │
-│ Routes → Middleware → Controllers         │
-│ Authentication · Validation · Error       │
-│ handling                                  │
-└─────────────────────┬─────────────────────┘
-                      │ Mongoose
-┌─────────────────────▼─────────────────────┐
-│                  MongoDB                  │
-│                                           │
-│ Users · Job Applications                  │
-│ Interviews · Assessments                  │
-└───────────────────────────────────────────┘
+<img width="1344" height="756" alt="Architecture" src="https://github.com/user-attachments/assets/01215072-f57a-4788-a0ac-a43a8d05d4b4" />
+
 
 Each job application belongs to an authenticated user. API queries enforce ownership so users can access only their own application data.
 Prerequisites
@@ -129,16 +109,19 @@ npm run build
 Screenshots and Demonstration
 
 ### Dashboard
-![Dashboard](screenshots/dashboard.png)
+<img width="1357" height="717" alt="dashboard" src="https://github.com/user-attachments/assets/94e3ee12-89b2-4393-9a03-525aa891c4aa" />
+
 
 ### Login Page
-![Login](screenshots/login.png)
+<img width="1355" height="717" alt="login" src="https://github.com/user-attachments/assets/ff2e876f-0f87-4a9f-a780-db0fd80bd156" />
+
 
 ### Applications
-![Applications](screenshots/applications.png)
+<img width="1357" height="715" alt="application" src="https://github.com/user-attachments/assets/8f642da4-87dc-441e-a71b-01916c669d5d" />
+
 
 ### Analytics
-![Analytics](screenshots/analytics.png)
+<img width="1357" height="719" alt="analytics" src="https://github.com/user-attachments/assets/b7e887f6-9fe3-480f-af90-416422339d5b" />
 
 
 Code0 was used as an AI coding assistant in JobTrack development process from planning the implementation till generating the code, debugging, analyzing errors, and testing.
