@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import StatusBadge from '../components/StatusBadge.jsx';
 import { useDebounce } from '../hooks/useDebounce.js';
 import { useJobsList } from '../hooks/useJobs.js';
@@ -50,9 +50,11 @@ function JobsSkeleton() {
 }
 
 export default function JobsPage() {
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const urlFilters = useMemo(() => parseUrlParams(searchParams), [searchParams]);
 
+  const [successMessage, setSuccessMessage] = useState(() => location.state?.successMessage || '');
   const [searchInput, setSearchInput] = useState(urlFilters.search);
   const [locationInput, setLocationInput] = useState(urlFilters.location);
 
@@ -143,16 +145,42 @@ export default function JobsPage() {
           </p>
         </div>
 
-        {hasActiveFilters && (
+        <div className="flex items-center gap-3">
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              Clear filters
+            </button>
+          )}
+          <Link
+            to="/jobs/new"
+            className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+          >
+            New application
+          </Link>
+        </div>
+      </div>
+
+      {successMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+        >
+          <span>{successMessage}</span>
           <button
             type="button"
-            onClick={handleClearFilters}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            onClick={() => setSuccessMessage('')}
+            aria-label="Dismiss notification"
+            className="rounded px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-600"
           >
-            Clear filters
+            Dismiss
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       <section
         aria-label="Filter and sort applications"
@@ -315,6 +343,9 @@ export default function JobsPage() {
                   <th scope="col" className="px-4 py-3">
                     Applied
                   </th>
+                  <th scope="col" className="px-4 py-3 text-right">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -330,6 +361,14 @@ export default function JobsPage() {
                     </td>
                     <td className="px-4 py-3 text-slate-600">{job.location || '—'}</td>
                     <td className="px-4 py-3 text-slate-600">{formatLocalDate(job.appliedDate)}</td>
+                    <td className="px-4 py-3 text-right">
+                      <Link
+                        to={`/jobs/${job._id}/edit`}
+                        className="font-medium text-indigo-600 hover:text-indigo-500 focus:outline-none focus:underline"
+                      >
+                        Edit
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -350,10 +389,18 @@ export default function JobsPage() {
                   </div>
                   <StatusBadge status={job.status} />
                 </div>
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-                  <span>{JOB_TYPE_LABELS[job.jobType] || job.jobType}</span>
-                  <span>{job.location || 'No location'}</span>
-                  <span>Applied {formatLocalDate(job.appliedDate)}</span>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1">
+                    <span>{JOB_TYPE_LABELS[job.jobType] || job.jobType}</span>
+                    <span>{job.location || 'No location'}</span>
+                    <span>Applied {formatLocalDate(job.appliedDate)}</span>
+                  </div>
+                  <Link
+                    to={`/jobs/${job._id}/edit`}
+                    className="font-semibold text-indigo-600 hover:text-indigo-500 focus:outline-none focus:underline"
+                  >
+                    Edit
+                  </Link>
                 </div>
               </li>
             ))}

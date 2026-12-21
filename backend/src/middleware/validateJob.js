@@ -35,6 +35,7 @@ const MAX_SUBDOC_ITEMS = 20;
 const MAX_LINK_LENGTH = 2000;
 const DEFAULT_UPCOMING_DAYS = 14;
 const MAX_UPCOMING_DAYS = 90;
+const FUTURE_DATE_TOLERANCE_MS = 14 * 60 * 60 * 1000;
 
 function parseDateValue(value, field, { allowFuture = true } = {}, details) {
   if (typeof value !== 'string' && typeof value !== 'number' && !(value instanceof Date)) {
@@ -48,7 +49,7 @@ function parseDateValue(value, field, { allowFuture = true } = {}, details) {
     return undefined;
   }
 
-  if (!allowFuture && parsed.getTime() > Date.now()) {
+  if (!allowFuture && parsed.getTime() > Date.now() + FUTURE_DATE_TOLERANCE_MS) {
     details.push({ field, message: `${field} cannot be in the future` });
     return undefined;
   }

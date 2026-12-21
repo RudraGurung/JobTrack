@@ -163,3 +163,24 @@ export async function fetchUpcomingJobs(days = 14, signal) {
   const payload = await apiRequest(`/jobs/upcoming?days=${encodeURIComponent(days)}`, { signal });
   return payload.data;
 }
+
+export async function fetchJob(id, signal) {
+  const payload = await apiRequest(`/jobs/${encodeURIComponent(id)}`, { signal });
+  return payload.data;
+}
+
+export async function createJob(jobPayload) {
+  const payload = await apiRequest('/jobs', {
+    method: 'POST',
+    body: jobPayload,
+  });
+  return payload.data;
+}
+
+export async function updateJob(id, jobPayload) {
+  const payload = await apiRequest(`/jobs/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: jobPayload,
+  });
+  return payload.data;
+}

@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { RouterProvider, createMemoryRouter } from 'react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { AppRoutes, createQueryClient, shouldRetryQuery } from './App.jsx';
+import { appRoutes, createQueryClient, shouldRetryQuery } from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { TOKEN_STORAGE_KEY, apiRequest } from './services/api.js';
 
@@ -17,12 +17,11 @@ function jsonResponse(body, status = 200) {
 
 function renderWithRouter(initialEntries = ['/']) {
   const queryClient = createQueryClient();
+  const router = createMemoryRouter(appRoutes, { initialEntries });
   return render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <MemoryRouter initialEntries={initialEntries}>
-          <AppRoutes />
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </AuthProvider>
     </QueryClientProvider>
   );
@@ -252,13 +251,12 @@ describe('JobTrack Frontend Auth & Routing', () => {
 
     const queryClient = createQueryClient();
     queryClient.setQueryData(['jobs'], [{ id: '1' }]);
+    const router = createMemoryRouter(appRoutes, { initialEntries: ['/'] });
 
     render(
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <MemoryRouter initialEntries={['/']}>
-            <AppRoutes />
-          </MemoryRouter>
+          <RouterProvider router={router} />
         </AuthProvider>
       </QueryClientProvider>
     );

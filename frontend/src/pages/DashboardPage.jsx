@@ -139,10 +139,10 @@ export default function DashboardPage() {
             deadlines once applications are added.
           </p>
           <Link
-            to="/jobs"
+            to="/jobs/new"
             className="mt-5 inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
           >
-            Go to Applications
+            New application
           </Link>
         </section>
       </div>
@@ -158,12 +158,20 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-        <Link
-          to="/jobs"
-          className="text-sm font-medium text-indigo-600 hover:text-indigo-500 focus:outline-none focus:underline"
-        >
-          View all applications
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link
+            to="/jobs"
+            className="text-sm font-medium text-indigo-600 hover:text-indigo-500 focus:outline-none focus:underline"
+          >
+            View all applications
+          </Link>
+          <Link
+            to="/jobs/new"
+            className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+          >
+            New application
+          </Link>
+        </div>
       </div>
 
       <section
