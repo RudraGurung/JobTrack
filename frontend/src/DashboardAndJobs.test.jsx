@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, useLocation } from 'react-router';
+import { RouterProvider, createMemoryRouter } from 'react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { AppRoutes, createQueryClient } from './App.jsx';
+import { appRoutes, createQueryClient } from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { TOKEN_STORAGE_KEY } from './services/api.js';
 import { formatLocalDate, formatLocalDateTime } from './utils/jobs.js';
@@ -16,23 +16,18 @@ function jsonResponse(body, status = 200) {
   };
 }
 
-function LocationDisplay() {
-  const location = useLocation();
-  return <div data-testid="current-location">{`${location.pathname}${location.search}`}</div>;
-}
-
 function renderApp(initialEntries = ['/']) {
   const queryClient = createQueryClient();
-  return render(
+  const router = createMemoryRouter(appRoutes, { initialEntries });
+  const view = render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <MemoryRouter initialEntries={initialEntries}>
-          <AppRoutes />
-          <LocationDisplay />
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </AuthProvider>
     </QueryClientProvider>
   );
+  const getLocation = () => `${router.state.location.pathname}${router.state.location.search}`;
+  return { ...view, router, getLocation };
 }
 
 const SAMPLE_USER = { id: 'u1', name: 'Alex Morgan', email: 'alex@example.com' };
@@ -299,7 +294,7 @@ describe('Dashboard and Jobs List UI', () => {
       });
 
       const user = userEvent.setup();
-      renderApp(['/jobs?page=2']);
+      const { getLocation } = renderApp(['/jobs?page=2']);
 
       expect(await screen.findByText('15 applications found')).toBeInTheDocument();
       expect(screen.getAllByText('Northstar Cloud').length).toBeGreaterThan(0);
@@ -309,8 +304,8 @@ describe('Dashboard and Jobs List UI', () => {
       await user.selectOptions(screen.getByLabelText(/^status$/i), 'interview');
 
       await waitFor(() => {
-        expect(screen.getByTestId('current-location').textContent).toContain('status=interview');
-        expect(screen.getByTestId('current-location').textContent).toContain('page=1');
+        expect(getLocation()).toContain('status=interview');
+        expect(getLocation()).toContain('page=1');
       });
 
       expect(
@@ -338,7 +333,7 @@ describe('Dashboard and Jobs List UI', () => {
       // Pagination Next -> page=2
       await user.click(screen.getByRole('button', { name: /^next$/i }));
       await waitFor(() => {
-        expect(screen.getByTestId('current-location').textContent).toContain('page=2');
+        expect(getLocation()).toContain('page=2');
       });
     });
 
@@ -386,7 +381,7 @@ describe('Dashboard and Jobs List UI', () => {
         });
       });
 
-      renderApp(['/jobs']);
+      const { getLocation } = renderApp(['/jobs']);
       expect(await screen.findByText('2 applications found')).toBeInTheDocument();
 
       vi.useFakeTimers();
@@ -400,15 +395,15 @@ describe('Dashboard and Jobs List UI', () => {
       await act(async () => {
         vi.advanceTimersByTime(200);
       });
-      expect(screen.getByTestId('current-location').textContent).not.toContain('search=Northstar');
-      expect(screen.getByTestId('current-location').textContent).not.toContain('location=Remote');
+      expect(getLocation()).not.toContain('search=Northstar');
+      expect(getLocation()).not.toContain('location=Remote');
 
       // Applied after 300ms
       await act(async () => {
         vi.advanceTimersByTime(150);
       });
-      expect(screen.getByTestId('current-location').textContent).toContain('search=Northstar');
-      expect(screen.getByTestId('current-location').textContent).toContain('location=Remote');
+      expect(getLocation()).toContain('search=Northstar');
+      expect(getLocation()).toContain('location=Remote');
     });
 
     it('distinguishes between "no applications yet" and "no results match your filters"', async () => {
@@ -447,6 +442,7 @@ describe('Dashboard and Jobs List UI', () => {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
+        timeZone: 'UTC',
       }).format(new Date(utcEvening));
       const expectedDateTime = new Intl.DateTimeFormat(undefined, {
         year: 'numeric',

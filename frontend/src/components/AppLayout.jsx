@@ -1,11 +1,13 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/useAuth.js';
+import { confirmLeave } from '../utils/unsavedGuard.js';
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   function handleLogout() {
+    if (!confirmLeave()) return;
     logout();
     navigate('/login', { replace: true });
   }

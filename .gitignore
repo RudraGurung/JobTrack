@@ -57,3 +57,6 @@ ehthumbs.db
 *.swp
 *.swo
 *~
+
+# Private AI instructions
+.github/copilot-instructions.md

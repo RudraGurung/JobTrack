@@ -150,6 +150,32 @@ describe('Job Applications API (/api/jobs)', () => {
       expect(futureRes.status).toBe(400);
       expect(futureRes.body.error.code).toBe('VALIDATION_ERROR');
     });
+
+    it('allows appliedDate up to 14 hours in the future (timezone tolerance) and rejects +15h', async () => {
+      const plus13h = new Date(Date.now() + 13 * 60 * 60 * 1000).toISOString();
+      const plus15h = new Date(Date.now() + 15 * 60 * 60 * 1000).toISOString();
+
+      const okRes = await request(app)
+        .post('/api/jobs')
+        .set('Authorization', `Bearer ${tokenOne}`)
+        .send({
+          company: 'Timezone Co',
+          position: 'Engineer',
+          appliedDate: plus13h,
+        });
+      expect(okRes.status).toBe(201);
+
+      const badRes = await request(app)
+        .post('/api/jobs')
+        .set('Authorization', `Bearer ${tokenOne}`)
+        .send({
+          company: 'Timezone Co',
+          position: 'Engineer',
+          appliedDate: plus15h,
+        });
+      expect(badRes.status).toBe(400);
+      expect(badRes.body.error.code).toBe('VALIDATION_ERROR');
+    });
   });
 
   describe('GET, PATCH, DELETE /api/jobs/:id and ownership isolation', () => {
